@@ -1,22 +1,50 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "name": "Header",
   "type": "header",
   "sections": {
     "announcement_bar": {
       "type": "announcement-bar",
-      "settings": {}
+      "settings": {
+        "text": "Welcome to our luxury store",
+        "bg_color": "#1a1a1a",
+        "text_color": "#ffffff"
+      }
     },
     "header": {
       "type": "header",
       "settings": {
+        "menu": "main-menu",
         "logo_position": "middle-center",
-        "show_line_separator": true,
+        "logo_width": 100,
         "enable_sticky_header": true
+      }
+    },
+    "hero_cinematic_XqM9gp": {
+      "type": "hero-cinematic",
+      "name": "Cinematic Hero",
+      "settings": {
+        "image": "shopify://shop_images/image_86150a8d.png",
+        "video_url": "",
+        "eyebrow": "New Collection",
+        "title": "ELEVATE",
+        "subtitle": "The 2026 Vanguard Series",
+        "cta_label": "Explore",
+        "cta_url": "shopify://collections/gggg"
       }
     }
   },
   "order": [
     "announcement_bar",
-    "header"
+    "header",
+    "hero_cinematic_XqM9gp"
   ]
 }
