@@ -11,15 +11,112 @@
   "sections": {
     "editorial": {
       "type": "featured-collection-asymmetric",
+      "disabled": true,
       "settings": {
         "eyebrow": "The Edit",
         "heading": "Latest Arrivals",
-        "collection": "",
+        "collection": "gggg",
         "marquee_text": "Vanguard Collection 2026"
+      }
+    },
+    "featured_collection_WPrLyc": {
+      "type": "featured-collection",
+      "name": "Featured Collection",
+      "settings": {
+        "title": "Featured Collection",
+        "subtitle": "",
+        "collection": "gggg",
+        "products_to_show": 4,
+        "show_view_all": true
+      }
+    },
+    "editorial_grid_aW6Wpq": {
+      "type": "editorial-grid",
+      "blocks": {
+        "image_36Hcwb": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/person-stands-on-rocks-poking-out-of-the-ocean-shoreline.jpg",
+            "title": "Shop Collection",
+            "link": "",
+            "size": "small"
+          }
+        }
+      },
+      "block_order": [
+        "image_36Hcwb"
+      ],
+      "name": "Editorial Grid",
+      "settings": {}
+    },
+    "main_collection_advanced_BH9mPw": {
+      "type": "main-collection-advanced",
+      "name": "Luxury Collection",
+      "settings": {
+        "products_per_page": 32
+      }
+    },
+    "main_product_god_mode_fngJbf": {
+      "type": "main-product-god-mode",
+      "name": "Product — God Mode",
+      "settings": {
+        "materials": "100% premium fabric. Dry clean recommended."
+      }
+    },
+    "shoppable_image_UTnA8t": {
+      "type": "shoppable-image",
+      "blocks": {
+        "hotspot_i4MJgK": {
+          "type": "hotspot",
+          "settings": {
+            "product": "blue-cotton-fabric-shalwar-kameez-set",
+            "pos_x": 50,
+            "pos_y": 50
+          }
+        },
+        "hotspot_GtQYcG": {
+          "type": "hotspot",
+          "settings": {
+            "product": "",
+            "pos_x": 50,
+            "pos_y": 50
+          }
+        },
+        "hotspot_gew3dX": {
+          "type": "hotspot",
+          "settings": {
+            "product": "",
+            "pos_x": 50,
+            "pos_y": 50
+          }
+        },
+        "hotspot_FRJJYQ": {
+          "type": "hotspot",
+          "settings": {
+            "product": "block-white-luxury-design-women-handbags",
+            "pos_x": 50,
+            "pos_y": 50
+          }
+        }
+      },
+      "block_order": [
+        "hotspot_i4MJgK",
+        "hotspot_GtQYcG",
+        "hotspot_gew3dX",
+        "hotspot_FRJJYQ"
+      ],
+      "name": "Shoppable Image",
+      "settings": {
+        "image": "shopify://shop_images/image_86150a8d.png"
       }
     }
   },
   "order": [
-    "editorial"
+    "editorial",
+    "featured_collection_WPrLyc",
+    "editorial_grid_aW6Wpq",
+    "main_collection_advanced_BH9mPw",
+    "main_product_god_mode_fngJbf",
+    "shoppable_image_UTnA8t"
   ]
 }
