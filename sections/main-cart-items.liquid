@@ -1,0 +1,46 @@
+<div class="page-width">
+  <div class="cart-header center">
+    <h1>{{ 'sections.cart.title' | t }}</h1>
+    <a href="{{ routes.all_products_collection_url }}" class="underlined-link">{{ 'general.continue_shopping' | t }}</a>
+  </div>
+  
+  <form action="{{ routes.cart_url }}" method="post" id="cart">
+    <div class="cart-items">
+      {%- for item in cart.items -%}
+        <div class="cart-item">
+          <img src="{{ item.image | image_url: width: 150 }}" alt="{{ item.title }}">
+          <div class="cart-item__details">
+            <h3>{{ item.product.title }}</h3>
+            <p>{{ item.original_price | money }}</p>
+            <input type="number" name="updates[]" value="{{ item.quantity }}" min="0">
+            <a href="{{ item.url_to_remove }}">Remove</a>
+          </div>
+        </div>
+      {%- else -%}
+        <p class="center">Your cart is empty.</p>
+      {%- endfor -%}
+    </div>
+    
+    {%- if cart != empty -%}
+      <div class="cart-footer center">
+        <p>Subtotal: {{ cart.total_price | money }}</p>
+        <button type="submit" name="checkout" class="button button--primary">Checkout</button>
+      </div>
+    {%- endif -%}
+  </form>
+</div>
+
+{% schema %}
+{
+  "name": "Cart Items",
+  "settings": []
+}
+{% endschema %}
+
+<style>
+  .cart-header { margin: 6rem 0; }
+  .cart-items { border-top: 1px solid #ddd; padding-top: 2rem; }
+  .cart-item { display: flex; gap: 2rem; margin-bottom: 2rem; }
+  .cart-item img { width: 120px; object-fit: cover; }
+  .cart-footer { margin-top: 4rem; border-top: 1px solid #ddd; padding-top: 2rem; }
+</style>

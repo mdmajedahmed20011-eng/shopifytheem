@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "banner": {
+      "type": "hero-3d",
+      "settings": {
+        "heading": "The Collection",
+        "subheading": "Explore the finest luxury items."
+      }
+    },
+    "main": {
+      "type": "main-collection-advanced",
+      "settings": {}
+    }
+  },
+  "order": [
+    "banner",
+    "main"
+  ]
+}

@@ -1,0 +1,35 @@
+<div class="dynamic-marquee" style="background-color: {{ section.settings.bg_color }}; padding: {{ section.settings.padding }}px 0;">
+  <div class="marquee-track" style="animation-duration: {{ section.settings.speed }}s;">
+    {%- for i in (1..10) -%}
+      <div class="marquee-item">
+        <span style="color: {{ section.settings.text_color }};">{{ section.settings.text }}</span>
+        {%- if section.settings.icon != blank -%}
+          <img src="{{ section.settings.icon | image_url: width: 50 }}" alt="icon" class="marquee-icon">
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Dynamic Marquee",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Marquee Text", "default": "REDEFINING LUXURY COMMERCE" },
+    { "type": "image_picker", "id": "icon", "label": "Separator Icon" },
+    { "type": "color", "id": "bg_color", "label": "Background Color", "default": "#1A1A1A" },
+    { "type": "color", "id": "text_color", "label": "Text Color", "default": "#FFFFFF" },
+    { "type": "range", "id": "speed", "min": 10, "max": 60, "step": 5, "unit": "sec", "label": "Speed", "default": 30 },
+    { "type": "range", "id": "padding", "min": 10, "max": 100, "step": 5, "unit": "px", "label": "Padding", "default": 20 }
+  ],
+  "presets": [{ "name": "Dynamic Marquee" }]
+}
+{% endschema %}
+
+<style>
+  .dynamic-marquee { overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+  .marquee-track { display: inline-flex; animation: scrollMarquee linear infinite; }
+  .marquee-item { display: flex; align-items: center; padding: 0 4rem; font-family: var(--font-heading); font-size: 3rem; text-transform: uppercase; }
+  .marquee-icon { margin-left: 4rem; height: 30px; width: auto; }
+  @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+</style>

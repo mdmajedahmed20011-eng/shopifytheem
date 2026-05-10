@@ -1,0 +1,197 @@
+<div id="CartDrawer" class="cart-drawer" aria-hidden="true" role="dialog" aria-label="Your bag">
+  <div class="cart-drawer__overlay cart-toggle"></div>
+
+  <div class="cart-drawer__inner">
+
+    <!-- Header -->
+    <div class="cart-drawer__header">
+      <h2 class="label" style="color:var(--text);margin:0;font-size:var(--t-sm);">
+        Your Bag (<span id="CartItemCount">{{ cart.item_count }}</span>)
+      </h2>
+      <button class="cart-toggle label" aria-label="Close bag" style="background:none;border:none;cursor:pointer;color:var(--muted)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Shipping Progress -->
+    {%- assign free_shipping_threshold = 20000 -%}
+    {%- assign cart_total = cart.total_price -%}
+    {%- assign remaining = free_shipping_threshold | minus: cart_total -%}
+    {%- assign progress = cart_total | times: 100 | divided_by: free_shipping_threshold -%}
+    {%- if progress > 100 -%}{%- assign progress = 100 -%}{%- endif -%}
+
+    <div class="cart-drawer__shipping">
+      {%- if remaining > 0 -%}
+        <p class="label" style="text-align:center;margin:0 0 var(--sp-1) 0;">
+          You are <strong>{{ remaining | money }}</strong> away from complimentary shipping.
+        </p>
+      {%- else -%}
+        <p class="label" style="text-align:center;margin:0 0 var(--sp-1) 0;color:var(--text);">
+          ✦ You have earned complimentary shipping.
+        </p>
+      {%- endif -%}
+      <div class="shipping-bar">
+        <div class="shipping-bar__fill" style="width:{{ progress }}%;"></div>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="cart-drawer__items" id="CartItems">
+      {%- for item in cart.items -%}
+        <div class="cart-item" data-line="{{ forloop.index }}" data-key="{{ item.key }}">
+          <a href="{{ item.url }}" class="cart-item__media img-wrap img-wrap--portrait">
+            {%- if item.image -%}
+              <img src="{{ item.image | image_url: width: 300 }}" alt="{{ item.title | escape }}" loading="lazy">
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag }}
+            {%- endif -%}
+          </a>
+
+          <div class="cart-item__body">
+            <div class="cart-item__top">
+              <div>
+                <a href="{{ item.url }}" class="cart-item__title">{{ item.product.title }}</a>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="cart-item__variant label">{{ item.variant.title }}</p>
+                {%- endunless -%}
+              </div>
+              <button class="cart-item__remove label"
+                      aria-label="Remove {{ item.title }}"
+                      data-remove-key="{{ item.key }}">Remove</button>
+            </div>
+
+            <div class="cart-item__bottom">
+              <div class="qty-selector">
+                <button class="qty-minus label" data-key="{{ item.key }}" data-qty="{{ item.quantity | minus: 1 }}" aria-label="Decrease">−</button>
+                <span class="qty-val label" style="color:var(--text)">{{ item.quantity }}</span>
+                <button class="qty-plus label" data-key="{{ item.key }}" data-qty="{{ item.quantity | plus: 1 }}" aria-label="Increase">+</button>
+              </div>
+              <p class="cart-item__price label" style="color:var(--text);">{{ item.final_line_price | money }}</p>
+            </div>
+          </div>
+        </div>
+      {%- else -%}
+        <div class="cart-drawer__empty" id="CartEmpty">
+          <p class="font-heading" style="font-size:var(--t-lg);margin:0 0 var(--sp-3) 0;">Your bag is empty</p>
+          <a href="{{ routes.collections_url }}" class="btn btn--link label cart-toggle">Continue Exploring</a>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <!-- Footer -->
+    {%- if cart.item_count > 0 -%}
+      <div class="cart-drawer__footer">
+        <div class="cart-subtotal">
+          <span class="label">Subtotal</span>
+          <span class="font-heading" style="font-size:var(--t-lg);" id="CartTotal">{{ cart.total_price | money }}</span>
+        </div>
+        <p class="label" style="color:var(--muted);text-align:center;margin:0 0 var(--sp-2) 0;">
+          Shipping and taxes calculated at checkout.
+        </p>
+        <a href="/checkout" class="btn btn--solid cart-drawer__checkout">
+          Proceed to Checkout
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+<style>
+.cart-drawer{position:fixed;inset:0;z-index:400;pointer-events:none}
+.cart-drawer[aria-hidden="false"]{pointer-events:auto}
+
+.cart-drawer__overlay{
+  position:absolute;inset:0;
+  background:rgba(26,26,26,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;transition:opacity var(--dur-med) var(--ease-out-expo)
+}
+.cart-drawer[aria-hidden="false"] .cart-drawer__overlay{opacity:1}
+
+.cart-drawer__inner{
+  position:absolute;top:0;right:0;
+  width:min(440px,92vw);height:100%;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  transform:translateX(100%);
+  transition:transform var(--dur-slow) var(--ease-out-expo)
+}
+.cart-drawer[aria-hidden="false"] .cart-drawer__inner{transform:translateX(0)}
+
+/* Header */
+.cart-drawer__header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:var(--sp-4);border-bottom:1px solid var(--bg-2);flex-shrink:0
+}
+
+/* Shipping */
+.cart-drawer__shipping{padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--bg-2);flex-shrink:0}
+.shipping-bar{width:100%;height:2px;background:var(--bg-2);overflow:hidden}
+.shipping-bar__fill{height:100%;background:var(--text);transition:width var(--dur-slow) var(--ease-out-expo)}
+
+/* Items */
+.cart-drawer__items{flex:1;overflow-y:auto;padding:var(--sp-3) var(--sp-4);scrollbar-width:none}
+.cart-drawer__items::-webkit-scrollbar{display:none}
+
+.cart-item{display:flex;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--bg-2)}
+.cart-item:last-child{border-bottom:none}
+.cart-item__media{width:80px;flex-shrink:0}
+.cart-item__body{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:100px}
+.cart-item__top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-2)}
+.cart-item__title{font-size:var(--t-sm);color:var(--text);display:block}
+.cart-item__variant{margin:.4rem 0 0 0}
+.cart-item__remove{
+  background:none;border:none;cursor:pointer;
+  color:var(--muted);text-decoration:underline;
+  flex-shrink:0;transition:color var(--dur-fast)
+}
+.cart-item__remove:hover{color:var(--text)}
+
+.cart-item__bottom{display:flex;justify-content:space-between;align-items:center}
+
+/* Qty */
+.qty-selector{display:flex;align-items:center;gap:var(--sp-2);border:1px solid var(--bg-2);padding:.2rem .6rem}
+.qty-minus,.qty-plus{
+  background:none;border:none;cursor:pointer;color:var(--muted);
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  transition:color var(--dur-fast)
+}
+.qty-minus:hover,.qty-plus:hover{color:var(--text)}
+
+/* Empty */
+.cart-drawer__empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
+
+/* Footer */
+.cart-drawer__footer{
+  padding:var(--sp-3) var(--sp-4) var(--sp-5);
+  border-top:1px solid var(--bg-2);flex-shrink:0;
+  background:var(--bg)
+}
+.cart-subtotal{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--sp-2)}
+.cart-drawer__checkout{width:100%;height:54px}
+</style>
+
+<script>
+(function(){
+  const drawer=document.getElementById('CartDrawer');
+  if(!drawer)return;
+
+  // Toggle
+  document.querySelectorAll('.cart-toggle').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.preventDefault();
+      const open=drawer.getAttribute('aria-hidden')==='true';
+      drawer.setAttribute('aria-hidden',open?'false':'true');
+      document.body.style.overflow=open?'hidden':'';
+    });
+  });
+
+  // Escape key
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&drawer.getAttribute('aria-hidden')==='false'){
+      drawer.setAttribute('aria-hidden','true');
+      document.body.style.overflow='';
+    }
+  });
+})();
+</script>

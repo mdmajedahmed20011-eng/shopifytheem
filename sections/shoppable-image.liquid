@@ -1,0 +1,155 @@
+<div class="shoppable-image page-width">
+  <div class="shoppable-image__container">
+    {%- if section.settings.image != blank -%}
+      <img src="{{ section.settings.image | image_url: width: 1500 }}" alt="Shoppable Image" loading="lazy">
+    {%- else -%}
+      {{ 'collection-2' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      <div class="shoppable-hotspot" style="top: {{ block.settings.pos_y }}%; left: {{ block.settings.pos_x }}%;" {{ block.shopify_attributes }}>
+        <button class="hotspot-button" aria-label="View Product">
+          <span class="hotspot-pulse"></span>
+        </button>
+        <div class="hotspot-tooltip">
+          {%- assign product = all_products[block.settings.product] -%}
+          {%- if product != blank -%}
+            <a href="{{ product.url }}">
+              <img src="{{ product.featured_image | image_url: width: 100 }}" alt="{{ product.title }}">
+              <div>
+                <strong>{{ product.title }}</strong>
+                <p>{{ product.price | money }}</p>
+              </div>
+            </a>
+          {%- else -%}
+            <p>Select a product</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shoppable Image",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background Image"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Hotspot",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "pos_x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "label": "Horizontal Position (%)"
+        },
+        {
+          "type": "range",
+          "id": "pos_y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "label": "Vertical Position (%)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shoppable Image"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .shoppable-image {
+    padding: 6rem 0;
+  }
+  .shoppable-image__container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .shoppable-image__container img, .shoppable-image__container svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .shoppable-hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+  .hotspot-button {
+    width: 24px;
+    height: 24px;
+    background: #fff;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    position: relative;
+  }
+  .hotspot-pulse {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.5);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  .hotspot-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #fff;
+    padding: 1rem;
+    border-radius: 4px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    width: 200px;
+    pointer-events: none;
+  }
+  .shoppable-hotspot:hover .hotspot-tooltip {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(-20px);
+  }
+  .hotspot-tooltip a {
+    display: flex;
+    gap: 1rem;
+    text-decoration: none;
+    color: #000;
+    align-items: center;
+  }
+  .hotspot-tooltip img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+</style>

@@ -1,0 +1,473 @@
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+<div class="pdp" data-section-id="{{ section.id }}" itemscope itemtype="https://schema.org/Product">
+  <meta itemprop="name" content="{{ product.title | escape }}">
+  <meta itemprop="description" content="{{ product.description | strip_html | escape }}">
+
+  <!-- ═══════════════════════════════════════
+       LEFT — Stacking Image Gallery
+  ═══════════════════════════════════════ -->
+  <div class="pdp__gallery" id="pdpGallery">
+
+    {%- for media in product.media -%}
+      <div class="pdp__media-slide gsap-reveal-up"
+           data-index="{{ forloop.index0 }}"
+           data-media-id="{{ media.id }}">
+
+        {%- case media.media_type -%}
+          {%- when 'model' -%}
+            <div class="img-wrap img-wrap--tall">
+              {{ media | model_viewer_tag: image_size: '1500x', reveal: 'interaction', toggleable: true }}
+            </div>
+          {%- when 'video' -%}
+            <div class="img-wrap img-wrap--tall">
+              {{ media | video_tag: controls: true, autoplay: true, loop: true, muted: true }}
+            </div>
+          {%- else -%}
+            <div class="img-wrap img-wrap--tall"
+                 data-zoom-src="{{ media | image_url: width: 3000 }}">
+              <img src="{{ media | image_url: width: 1600 }}"
+                   srcset="{{ media | image_url: width: 800 }} 800w,
+                           {{ media | image_url: width: 1200 }} 1200w,
+                           {{ media | image_url: width: 1600 }} 1600w"
+                   sizes="(min-width: 990px) 55vw, 100vw"
+                   alt="{{ media.alt | default: product.title | escape }}"
+                   loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                   fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}">
+            </div>
+        {%- endcase -%}
+
+        <!-- Dot indicator -->
+        <span class="pdp__media-count label">
+          {{ forloop.index }} / {{ product.media.size }}
+        </span>
+
+      </div>
+    {%- else -%}
+      <div class="pdp__media-slide">
+        <div class="img-wrap img-wrap--tall">
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' | replace: '<svg', '<svg style="width:100%;height:100%;object-fit:cover"' }}
+        </div>
+      </div>
+    {%- endfor -%}
+
+  </div><!-- /pdp__gallery -->
+
+  <!-- ═══════════════════════════════════════
+       RIGHT — Sticky Info Panel
+  ═══════════════════════════════════════ -->
+  <div class="pdp__info">
+    <div class="pdp__info-sticky" id="pdpInfoSticky">
+
+      <!-- Vendor + Title -->
+      <div class="pdp__identity">
+        <p class="label" itemprop="brand" itemscope itemtype="https://schema.org/Brand">
+          <span itemprop="name">{{ product.vendor | default: "Maison" }}</span>
+        </p>
+        <h1 class="pdp__title font-heading" itemprop="name">
+          {{ product.title | default: "Signature Piece" }}
+        </h1>
+      </div>
+
+      <!-- Price -->
+      <div class="pdp__price-block" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+        <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
+        <meta itemprop="availability" content="{% if current_variant.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}">
+
+        {%- if product.compare_at_price > product.price -%}
+          <div class="pdp__price-row">
+            <span class="pdp__price pdp__price--was" aria-label="Original price">
+              {{ product.compare_at_price | money }}
+            </span>
+            <span class="pdp__badge-sale label">
+              Save {{ product.compare_at_price | minus: product.price | money }}
+            </span>
+          </div>
+        {%- endif -%}
+        <p class="pdp__price pdp__price--current font-heading" itemprop="price"
+           content="{{ current_variant.price | divided_by: 100.0 }}">
+          {{ current_variant.price | default: 59000 | money }}
+        </p>
+      </div>
+
+      <!-- Cognitive Scarcity — Atelier Language -->
+      {%- if current_variant.inventory_management == 'shopify' -%}
+        {%- if current_variant.inventory_quantity > 0 and current_variant.inventory_quantity < 5 -%}
+          <div class="pdp__scarcity" role="alert">
+            <span class="pdp__pulse" aria-hidden="true"></span>
+            <span class="label">Only {{ current_variant.inventory_quantity }} {{ current_variant.inventory_quantity | pluralize: 'piece', 'pieces' }} remain in our atelier.</span>
+          </div>
+        {%- elsif current_variant.inventory_quantity <= 0 -%}
+          <div class="pdp__scarcity pdp__scarcity--out">
+            <span class="label">Currently unavailable</span>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
+      <!-- Product Form -->
+      {%- form 'product', product, id: 'ProductForm', class: 'pdp__form' -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+        <!-- Variant Selectors -->
+        {%- unless product.has_only_default_variant -%}
+          <div class="pdp__variants">
+            {%- for option in product.options_with_values -%}
+              <fieldset class="pdp__option-group">
+                <div class="pdp__option-header">
+                  <legend class="label">{{ option.name }}</legend>
+                  <span class="pdp__option-selected label" style="color: var(--text);"
+                        id="selected-{{ option.name | handleize }}">
+                    {{ option.selected_value }}
+                  </span>
+                </div>
+
+                <div class="pdp__swatch-list">
+                  {%- for value in option.values -%}
+                    {%- assign is_color = false -%}
+                    {%- if option.name == 'Color' or option.name == 'Colour' or option.name == 'রং' -%}
+                      {%- assign is_color = true -%}
+                    {%- endif -%}
+
+                    <label class="pdp__swatch {% if option.selected_value == value %}is-active{% endif %}"
+                           title="{{ value | escape }}">
+                      <input type="radio"
+                             name="options[{{ option.name | escape }}]"
+                             value="{{ value | escape }}"
+                             {% if option.selected_value == value %}checked{% endif %}
+                             class="visually-hidden pdp__swatch-radio"
+                             data-option-index="{{ forloop.parentloop.index0 }}"
+                             data-option-label-id="selected-{{ option.name | handleize }}">
+
+                      {%- if is_color -%}
+                        <span class="pdp__swatch-color"
+                              style="background-color: {{ value | handleize }};"
+                              aria-label="{{ value }}">
+                        </span>
+                      {%- else -%}
+                        <span class="pdp__swatch-text label">{{ value }}</span>
+                      {%- endif -%}
+                    </label>
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+          </div>
+        {%- endunless -%}
+
+        <!-- Add to Bag — Cognitive Micro-copy -->
+        <div class="pdp__actions">
+          <button type="submit" name="add" id="AddToBagBtn"
+                  class="btn btn--solid pdp__add-btn btn-magnetic"
+                  {% unless current_variant.available %}disabled{% endunless %}>
+            <span class="pdp__btn-text">
+              {%- if current_variant.available -%}
+                Add to Bag
+              {%- else -%}
+                Currently Unavailable
+              {%- endif -%}
+            </span>
+            <span class="pdp__btn-loader" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        {{ form | payment_button }}
+      {%- endform -%}
+
+      <!-- Trust Bar -->
+      <ul class="pdp__trust list-unstyled">
+        <li class="pdp__trust-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="label">Authenticated & Sealed</span>
+        </li>
+        <li class="pdp__trust-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v4h-7V8zM5.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM20.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+          <span class="label">Complimentary Express Delivery</span>
+        </li>
+        <li class="pdp__trust-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span class="label">30-Day Complimentary Returns</span>
+        </li>
+      </ul>
+
+      <!-- Accordions — Minimalist -->
+      <div class="pdp__accordions">
+
+        <details class="pdp__accordion" open>
+          <summary class="pdp__accordion-summary">
+            <span class="label" style="color: var(--text);">The Piece</span>
+            <span class="pdp__accordion-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="pdp__accordion-body">
+            {%- if product.description != blank -%}
+              <div class="rte">{{ product.description }}</div>
+            {%- else -%}
+              <p>An exquisite creation — minimalism meets uncompromising craft. Each stitch placed with intention, each detail a testament to atelier precision.</p>
+            {%- endif -%}
+          </div>
+        </details>
+
+        <details class="pdp__accordion">
+          <summary class="pdp__accordion-summary">
+            <span class="label" style="color: var(--text);">Materials & Care</span>
+            <span class="pdp__accordion-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="pdp__accordion-body">
+            <p>{{ section.settings.materials | default: "100% premium fabric. Dry clean recommended. Store folded, away from direct sunlight." }}</p>
+          </div>
+        </details>
+
+        <details class="pdp__accordion">
+          <summary class="pdp__accordion-summary">
+            <span class="label" style="color: var(--text);">Delivery & Returns</span>
+            <span class="pdp__accordion-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="pdp__accordion-body">
+            <p>Complimentary express delivery on all orders. White-glove returns accepted within 30 days of receipt, in original condition with all tags intact.</p>
+          </div>
+        </details>
+
+      </div><!-- /accordions -->
+
+    </div><!-- /pdp__info-sticky -->
+  </div><!-- /pdp__info -->
+
+</div><!-- /pdp -->
+
+{% schema %}
+{
+  "name": "Product — God Mode",
+  "settings": [
+    { "type": "textarea", "id": "materials", "label": "Materials & Care Text",
+      "default": "100% premium fabric. Dry clean recommended." }
+  ],
+  "presets": [{ "name": "Product — God Mode" }]
+}
+{% endschema %}
+
+<style>
+  /* ── Layout ── */
+  .pdp {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  @media (min-width: 990px) {
+    .pdp {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .pdp__gallery {
+      width: 55%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px; /* Tightly stacked — editorial gallery */
+    }
+    .pdp__info {
+      width: 45%;
+      position: relative;
+    }
+    .pdp__info-sticky {
+      position: sticky;
+      top: var(--header-h);
+      max-height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: var(--sp-5) var(--sp-5) var(--sp-6) var(--sp-4);
+      /* Hide scrollbar but keep scroll */
+      scrollbar-width: none;
+    }
+    .pdp__info-sticky::-webkit-scrollbar { display: none; }
+  }
+
+  /* ── Gallery ── */
+  .pdp__media-slide {
+    position: relative;
+    display: block;
+  }
+  .pdp__media-count {
+    position: absolute;
+    bottom: var(--sp-2);
+    right: var(--sp-2);
+    color: var(--muted);
+    z-index: 2;
+  }
+
+  /* Gallery images fill full width on mobile too */
+  .pdp__gallery .img-wrap { width: 100%; }
+
+  /* ── Identity ── */
+  .pdp__identity { margin-bottom: var(--sp-3); }
+  .pdp__title {
+    font-size: var(--t-xl);
+    line-height: 1.0;
+    margin: var(--sp-1) 0 0 0;
+  }
+
+  /* ── Price ── */
+  .pdp__price-block { margin-bottom: var(--sp-4); }
+  .pdp__price-row { display: flex; align-items: baseline; gap: var(--sp-2); margin-bottom: 0.6rem; }
+  .pdp__price--current { font-size: var(--t-lg); margin: 0; color: var(--text); }
+  .pdp__price--was { color: var(--muted); text-decoration: line-through; font-size: var(--t-sm); }
+  .pdp__badge-sale {
+    background: var(--text); color: var(--bg);
+    padding: 0.3rem 0.8rem;
+  }
+
+  /* ── Scarcity ── */
+  .pdp__scarcity {
+    display: inline-flex; align-items: center; gap: var(--sp-1);
+    margin-bottom: var(--sp-4);
+  }
+  .pdp__pulse {
+    width: 7px; height: 7px;
+    background: #C0392B; border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(192,57,43,0.6); }
+    70%  { box-shadow: 0 0 0 6px rgba(192,57,43,0); }
+    100% { box-shadow: 0 0 0 0 rgba(192,57,43,0); }
+  }
+  .pdp__scarcity--out .label { color: var(--muted); }
+
+  /* ── Variants ── */
+  .pdp__variants { margin-bottom: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+  .pdp__option-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: var(--sp-2);
+  }
+  fieldset.pdp__option-group { border: none; }
+
+  .pdp__swatch-list { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+  .pdp__swatch { cursor: pointer; display: inline-block; }
+
+  .pdp__swatch-text {
+    display: inline-block;
+    padding: 0.9rem 1.8rem;
+    border: 1px solid var(--bg-2);
+    color: var(--muted);
+    transition: border-color var(--dur-fast) var(--ease-out-expo),
+                color var(--dur-fast) var(--ease-out-expo);
+  }
+  .pdp__swatch.is-active .pdp__swatch-text {
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  .pdp__swatch-color {
+    display: block; width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid transparent;
+    outline: 1px solid var(--bg-2);
+    transition: outline-color var(--dur-fast) var(--ease-out-expo);
+  }
+  .pdp__swatch.is-active .pdp__swatch-color {
+    outline-color: var(--text);
+    outline-offset: 3px;
+  }
+
+  /* ── Actions ── */
+  .pdp__actions { margin-bottom: var(--sp-3); }
+  .pdp__add-btn {
+    width: 100%; height: 58px; font-size: var(--t-xs);
+    position: relative; overflow: hidden;
+  }
+  .pdp__btn-loader {
+    display: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    position: absolute;
+  }
+  .pdp__add-btn.is-loading .pdp__btn-text { opacity: 0; }
+  .pdp__add-btn.is-loading .pdp__btn-loader { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Trust Bar ── */
+  .pdp__trust {
+    display: flex; flex-direction: column; gap: var(--sp-2);
+    padding: var(--sp-4) 0;
+    border-top: 1px solid var(--bg-2);
+    border-bottom: 1px solid var(--bg-2);
+    margin-bottom: var(--sp-4);
+  }
+  .pdp__trust-item {
+    display: flex; align-items: center; gap: var(--sp-2);
+    color: var(--muted);
+  }
+
+  /* ── Accordions ── */
+  .pdp__accordions { border-top: 1px solid var(--bg-2); }
+  .pdp__accordion { border-bottom: 1px solid var(--bg-2); }
+  .pdp__accordion-summary {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: var(--sp-3) 0; cursor: pointer; list-style: none;
+    user-select: none;
+  }
+  .pdp__accordion-summary::-webkit-details-marker { display: none; }
+
+  /* Plus/Minus icon */
+  .pdp__accordion-icon {
+    position: relative; width: 12px; height: 12px; flex-shrink: 0;
+  }
+  .pdp__accordion-icon::before,
+  .pdp__accordion-icon::after {
+    content: ''; position: absolute; background: var(--text);
+    top: 50%; left: 50%;
+    transition: transform var(--dur-fast) var(--ease-out-expo),
+                opacity var(--dur-fast) var(--ease-out-expo);
+  }
+  .pdp__accordion-icon::before { width: 12px; height: 1px; transform: translate(-50%, -50%); }
+  .pdp__accordion-icon::after  { width: 1px; height: 12px; transform: translate(-50%, -50%); }
+  .pdp__accordion[open] .pdp__accordion-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    opacity: 0;
+  }
+  .pdp__accordion-body {
+    padding-bottom: var(--sp-3);
+    color: var(--muted);
+    font-size: var(--t-sm);
+    line-height: 1.8;
+  }
+
+  /* Payment button reset */
+  .shopify-payment-button__button {
+    font-family: var(--font-sans) !important;
+    border-radius: 0 !important;
+    letter-spacing: var(--kern-wide) !important;
+    font-size: var(--t-xs) !important;
+    height: 58px !important;
+    margin-top: var(--sp-2) !important;
+  }
+</style>
+
+<script>
+  (function() {
+    // ── Swatch interaction ──
+    document.querySelectorAll('.pdp__swatch-radio').forEach(radio => {
+      radio.addEventListener('change', e => {
+        const group = e.target.closest('.pdp__swatch-list');
+        group.querySelectorAll('.pdp__swatch').forEach(s => s.classList.remove('is-active'));
+        e.target.closest('.pdp__swatch').classList.add('is-active');
+
+        // Update label text
+        const labelId = e.target.dataset.optionLabelId;
+        const label = document.getElementById(labelId);
+        if (label) label.textContent = e.target.value;
+      });
+    });
+
+    // ── Add to Bag loading state ──
+    const form = document.getElementById('ProductForm');
+    const btn  = document.getElementById('AddToBagBtn');
+    if (form && btn) {
+      form.addEventListener('submit', () => {
+        btn.classList.add('is-loading');
+        setTimeout(() => btn.classList.remove('is-loading'), 2000);
+      });
+    }
+  })();
+</script>

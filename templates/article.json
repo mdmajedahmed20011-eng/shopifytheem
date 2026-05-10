@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "custom-liquid",
+      "settings": {
+        "custom_liquid": "<div class=\"page-width\" style=\"padding: 8rem 0; max-width: 80rem;\"><h1 class=\"center\">{{ article.title }}<\/h1><div class=\"rte mt-4\">{{ article.content }}<\/div><\/div>"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,90 @@
+<div class="marquee-section" style="background-color: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }};">
+  <div class="marquee-track" style="animation-duration: {{ section.settings.speed }}s;">
+    {%- for i in (1..10) -%}
+      <div class="marquee-item">
+        {{ section.settings.text }}
+        {%- if section.settings.show_separator -%}
+          <span class="marquee-separator">&#x2726;</span>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrolling Marquee",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Free Worldwide Shipping on Orders Over $500"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_separator",
+      "label": "Show Star Separator",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "default": 30,
+      "label": "Speed (seconds)"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#C19A6B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrolling Marquee",
+      "category": "Text"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .marquee-section {
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 2rem 0;
+    width: 100%;
+    display: flex;
+    font-family: var(--font-body);
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee linear infinite;
+  }
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 3rem;
+  }
+  .marquee-separator {
+    margin-left: 6rem;
+    font-size: 1rem;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>

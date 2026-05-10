@@ -1,0 +1,103 @@
+<section class="marquee-section" data-section-id="{{ section.id }}">
+  <div class="marquee-container" style="background-color: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }}; padding: {{ section.settings.padding }}px 0;">
+    <div class="marquee-content">
+      <!-- Repeat content to create seamless loop -->
+      <div class="marquee-track" style="animation-duration: {{ section.settings.speed }}s;">
+        {% for i in (1..10) %}
+          <span class="marquee-item">{{ section.settings.text }}</span>
+          {% if section.settings.show_separator %}
+            <span class="marquee-separator">•</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee-section {
+    overflow: hidden;
+    width: 100%;
+  }
+  .marquee-content {
+    display: flex;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee linear infinite;
+  }
+  .marquee-item {
+    font-family: var(--font-heading-family);
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    text-transform: uppercase;
+    padding: 0 2rem;
+  }
+  .marquee-separator {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); } /* Animates half of the duplicated track */
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Dynamic Marquee",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Marquee Text",
+      "default": "Free Worldwide Shipping on Orders Over $500"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_separator",
+      "label": "Show Separator Dot",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "default": 30,
+      "unit": "s",
+      "label": "Animation Speed"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#2C2C2C"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FAF9F6"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "default": 20,
+      "unit": "px",
+      "label": "Vertical Padding"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamic Marquee",
+      "category": "Text"
+    }
+  ]
+}
+{% endschema %}

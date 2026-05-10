@@ -1,0 +1,161 @@
+<!-- AJAX Cart Drawer -->
+<div id="ajax-cart-drawer" class="cart-drawer-overlay">
+  <div class="cart-drawer-container">
+    <div class="cart-drawer-header">
+      <h2 class="heading">Your Cart</h2>
+      <button class="cart-drawer-close icon-btn" aria-label="Close cart">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="cart-drawer-body">
+      <!-- Cart items will be injected here via JS -->
+      {% if cart.item_count > 0 %}
+        <div class="cart-items-wrapper">
+          {% for item in cart.items %}
+            <div class="cart-item">
+              <img src="{{ item.image | image_url: width: 150 }}" alt="{{ item.title }}" class="cart-item-image">
+              <div class="cart-item-details">
+                <a href="{{ item.url }}" class="cart-item-title">{{ item.product.title }}</a>
+                <span class="cart-item-price">{{ item.final_line_price | money }}</span>
+                <!-- Quantity selector -->
+                <div class="cart-item-qty">
+                  <button class="qty-btn minus">-</button>
+                  <input type="number" value="{{ item.quantity }}" min="0" class="qty-input" data-key="{{ item.key }}">
+                  <button class="qty-btn plus">+</button>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="cart-empty-message">
+          <p>Your cart is elegantly empty.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button">Continue Shopping</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if cart.item_count > 0 %}
+      <div class="cart-drawer-footer">
+        <div class="cart-subtotal">
+          <span>Subtotal</span>
+          <span class="subtotal-price">{{ cart.total_price | money }}</span>
+        </div>
+        <p class="tax-note">Taxes and shipping calculated at checkout.</p>
+        <form action="{{ routes.cart_url }}" method="post" id="cart-drawer-form">
+          <button type="submit" name="checkout" class="button cart-checkout-btn">Checkout</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .cart-drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s ease;
+  }
+  .cart-drawer-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .cart-drawer-container {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 400px;
+    max-width: 100%;
+    height: 100%;
+    background: #fff;
+    transform: translateX(100%);
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .cart-drawer-overlay.is-open .cart-drawer-container {
+    transform: translateX(0);
+  }
+  .cart-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #eee;
+  }
+  .cart-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+  .cart-drawer-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #eee;
+    background: #fafafa;
+  }
+  .cart-checkout-btn {
+    width: 100%;
+    margin-top: 1rem;
+  }
+  /* Item styles */
+  .cart-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .cart-item-image {
+    width: 80px;
+    height: 100px;
+    object-fit: cover;
+  }
+  .qty-btn {
+    background: none;
+    border: 1px solid #ccc;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .qty-input {
+    width: 40px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-left: none;
+    border-right: none;
+  }
+</style>
+
+<script>
+  // AJAX Cart Drawer Logic
+  document.addEventListener('DOMContentLoaded', () => {
+    const trigger = document.querySelector('.cart-drawer-trigger');
+    const drawer = document.getElementById('ajax-cart-drawer');
+    const closeBtn = document.querySelector('.cart-drawer-close');
+
+    if(trigger && drawer && closeBtn) {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        drawer.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      });
+
+      closeBtn.addEventListener('click', () => {
+        drawer.classList.remove('is-open');
+        document.body.style.overflow = '';
+      });
+
+      drawer.addEventListener('click', (e) => {
+        if(e.target === drawer) {
+          drawer.classList.remove('is-open');
+          document.body.style.overflow = '';
+        }
+      });
+    }
+  });
+</script>

@@ -1,0 +1,232 @@
+<section class="hero-cinematic" data-section-id="{{ section.id }}" aria-label="Hero">
+
+  <!-- Background Media with Parallax -->
+  <div class="hero-cinematic__media" data-parallax>
+    {%- if section.settings.video_url != blank -%}
+      <video class="hero-cinematic__video" src="{{ section.settings.video_url }}" autoplay muted loop playsinline></video>
+    {%- elsif section.settings.image != blank -%}
+      <img src="{{ section.settings.image | image_url: width: 3200 }}"
+           alt="{{ section.settings.image.alt | default: 'Hero' | escape }}"
+           loading="eager" fetchpriority="high">
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'hero-placeholder' }}
+    {%- endif -%}
+
+    <!-- Glass fade overlay — grows on scroll via GSAP -->
+    <div class="hero-cinematic__glass" aria-hidden="true"></div>
+    <!-- Persistent gradient for text legibility -->
+    <div class="hero-cinematic__gradient" aria-hidden="true"></div>
+  </div>
+
+  <!-- Text Content -->
+  <div class="hero-cinematic__body page-width">
+
+    {%- if section.settings.eyebrow != blank -%}
+      <div class="hero-cinematic__eyebrow gsap-fade" aria-label="Collection label">
+        <span class="label">{{ section.settings.eyebrow }}</span>
+      </div>
+    {%- endif -%}
+
+    <div class="hero-cinematic__headline" aria-label="Hero headline">
+      {%- assign words = section.settings.title | default: "ELEVATE" | split: ' ' -%}
+      {%- for word in words -%}
+        <div class="overflow-clip">
+          <span class="hero-cinematic__word gsap-reveal-text font-heading">{{ word }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    <div class="hero-cinematic__footer gsap-fade">
+      {%- if section.settings.subtitle != blank -%}
+        <p class="hero-cinematic__sub">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+      {%- if section.settings.cta_label != blank -%}
+        <a href="{{ section.settings.cta_url | default: '/collections/all' }}"
+           class="btn btn--link btn-magnetic">
+          {{ section.settings.cta_label }}
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="hero-cinematic__scroll gsap-fade" aria-hidden="true">
+    <div class="scroll-line"></div>
+    <span class="label">Scroll</span>
+  </div>
+
+</section>
+
+{% schema %}
+{
+  "name": "Cinematic Hero",
+  "tag": "section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background Image" },
+    { "type": "url",          "id": "video_url", "label": "Background Video URL (MP4)" },
+    { "type": "text",         "id": "eyebrow", "label": "Eyebrow Label", "default": "New Collection" },
+    { "type": "text",         "id": "title", "label": "Headline", "default": "ELEVATE" },
+    { "type": "text",         "id": "subtitle", "label": "Subline", "default": "The 2026 Vanguard Series" },
+    { "type": "text",         "id": "cta_label", "label": "Button Label", "default": "Explore" },
+    { "type": "url",          "id": "cta_url", "label": "Button URL" }
+  ],
+  "presets": [{ "name": "Cinematic Hero" }]
+}
+{% endschema %}
+
+<style>
+  .hero-cinematic {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 640px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: var(--white);
+  }
+
+  /* ── Media ── */
+  .hero-cinematic__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .hero-cinematic__media img,
+  .hero-cinematic__media video,
+  .hero-cinematic__media svg {
+    width: 100%;
+    height: 110%; /* Extra for parallax travel */
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Persistent bottom gradient — text legibility */
+  .hero-cinematic__gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0,0,0,0.65) 0%,
+      rgba(0,0,0,0.15) 45%,
+      rgba(0,0,0,0.0)  100%
+    );
+    z-index: 2;
+  }
+
+  /* Glass curtain — GSAP animates opacity on scroll */
+  .hero-cinematic__glass {
+    position: absolute;
+    inset: 0;
+    background: rgba(247,245,240,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* ── Content ── */
+  .hero-cinematic__body {
+    position: relative;
+    z-index: 10;
+    padding-bottom: clamp(4rem, 8vh, 10rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+
+  .hero-cinematic__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .hero-cinematic__eyebrow .label { color: rgba(255,255,255,0.7); }
+
+  /* Headline — each word clips for reveal */
+  .overflow-clip {
+    overflow: hidden;
+    display: block;
+  }
+
+  .hero-cinematic__headline {
+    line-height: 0.88;
+  }
+
+  .hero-cinematic__word {
+    display: inline-block;
+    font-size: var(--t-display);
+    text-transform: uppercase;
+    color: var(--white);
+    margin: 0;
+    line-height: 0.88;
+  }
+
+  .hero-cinematic__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    max-width: 800px;
+  }
+
+  .hero-cinematic__sub {
+    font-size: var(--t-lg);
+    color: rgba(255,255,255,0.8);
+    max-width: 40ch;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
+
+  .hero-cinematic .btn--link {
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--t-xs);
+  }
+  .hero-cinematic .btn--link::after {
+    background: var(--white);
+  }
+
+  /* ── Scroll Indicator ── */
+  .hero-cinematic__scroll {
+    position: absolute;
+    bottom: 3rem;
+    right: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    z-index: 10;
+    color: rgba(255,255,255,0.6);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: rgba(255,255,255,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--white);
+    animation: scrollDrop 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%   { top: -100%; }
+    100% { top: 100%; }
+  }
+</style>

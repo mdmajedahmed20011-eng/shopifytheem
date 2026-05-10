@@ -1,0 +1,43 @@
+{%- liquid
+  if use_variant
+    assign target = product.selected_or_first_available_variant
+  else
+    assign target = product
+  endif
+
+  assign compare_at_price = target.compare_at_price
+  assign price = target.price | default: 1999
+  assign available = target.available | default: false
+  assign money_price = price | money
+-%}
+
+<div class="price{% if compare_at_price > price %} price--on-sale{% endif %}{% if available == false %} price--sold-out{% endif %}">
+  <div class="price__regular">
+    <span class="visually-hidden">Regular price</span>
+    <span class="price-item price-item--regular">
+      {{ money_price }}
+    </span>
+  </div>
+  <div class="price__sale">
+    <span class="visually-hidden">Regular price</span>
+    <s class="price-item price-item--regular">
+      {{ compare_at_price | money }}
+    </s>
+    <span class="visually-hidden">Sale price</span>
+    <span class="price-item price-item--sale">
+      {{ money_price }}
+    </span>
+  </div>
+</div>
+
+<style>
+  .price {
+    font-family: var(--font-body);
+    font-size: 1.4rem;
+  }
+  .price--on-sale .price__regular { display: none; }
+  .price__sale { display: none; }
+  .price--on-sale .price__sale { display: flex; gap: 1rem; align-items: center; }
+  .price-item--sale { color: #d32f2f; font-weight: 600; }
+  s.price-item--regular { color: var(--color-text-secondary); }
+</style>

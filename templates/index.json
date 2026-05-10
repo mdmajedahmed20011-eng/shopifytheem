@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-cinematic",
+      "settings": {}
+    },
+    "editorial": {
+      "type": "featured-collection-asymmetric",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "editorial"
+  ]
+}

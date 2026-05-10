@@ -1,0 +1,73 @@
+<div class="collection page-width">
+  <div class="facets-container">
+    <aside class="facets-wrapper">
+      <!-- Advanced Facet Filtering will go here -->
+      <h3>Filters</h3>
+      <p>Filter logic placeholder</p>
+    </aside>
+    <div class="product-grid-container">
+      {%- paginate collection.products by section.settings.products_per_page -%}
+        <div class="grid grid--{{ section.settings.columns_desktop }}-col-desktop">
+          {%- for product in collection.products -%}
+            <div class="grid__item">
+              {% render 'product-card', product: product %}
+            </div>
+          {%- endfor -%}
+        </div>
+        {%- if paginate.pages > 1 -%}
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Grid",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 36,
+      "step": 4,
+      "default": 16,
+      "label": "Products per page"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .collection {
+    padding: 4rem 0;
+  }
+  .facets-container {
+    display: flex;
+    gap: 4rem;
+  }
+  .facets-wrapper {
+    width: 250px;
+    flex-shrink: 0;
+  }
+  .product-grid-container {
+    flex-grow: 1;
+  }
+  .grid {
+    display: grid;
+    gap: 2rem;
+  }
+  .grid--4-col-desktop { grid-template-columns: repeat(4, 1fr); }
+  .grid--3-col-desktop { grid-template-columns: repeat(3, 1fr); }
+  .grid--2-col-desktop { grid-template-columns: repeat(2, 1fr); }
+</style>

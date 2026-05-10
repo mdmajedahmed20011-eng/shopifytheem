@@ -1,0 +1,122 @@
+<div class="featured-collection page-width">
+  <div class="section-header center">
+    <h2 class="title">{{ section.settings.title }}</h2>
+    {%- if section.settings.subtitle != blank -%}
+      <p class="subtitle">{{ section.settings.subtitle }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="collection-slider">
+    {%- assign collection = collections[section.settings.collection] -%}
+    {%- if collection != blank -%}
+      <div class="grid grid--4-col">
+        {%- for product in collection.products limit: section.settings.products_to_show -%}
+          <div class="grid__item">
+            {% render 'product-card', product: product %}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="grid grid--4-col">
+        {%- for i in (1..4) -%}
+          <div class="grid__item">
+            <div class="placeholder-card">
+              {{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}
+              <div class="placeholder-info">
+                <h3>Product Title</h3>
+                <p>$199.00</p>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+  
+  {%- if section.settings.show_view_all and collection != blank -%}
+    <div class="center mt-4">
+      <a href="{{ collection.url }}" class="button button--secondary">View All</a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Featured Collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Featured Collection"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 4,
+      "default": 4,
+      "label": "Maximum products to show"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "default": true,
+      "label": "Enable 'View all' button"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Collection",
+      "category": "Collection"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .featured-collection {
+    padding: 8rem 0;
+  }
+  .section-header {
+    margin-bottom: 4rem;
+  }
+  .section-header .title {
+    font-family: var(--font-heading);
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+  }
+  .section-header .subtitle {
+    font-size: 1.4rem;
+    color: var(--color-text-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .grid {
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+  }
+  .grid::-webkit-scrollbar {
+    display: none; /* Chrome */
+  }
+  .grid__item {
+    flex: 0 0 calc(25% - 1.5rem);
+    min-width: 250px;
+  }
+  .mt-4 {
+    margin-top: 4rem;
+  }
+</style>

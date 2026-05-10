@@ -1,0 +1,117 @@
+<div id="SearchOverlay" class="search-overlay" aria-hidden="true">
+  <div class="search-overlay__backdrop" onclick="closeSearch()"></div>
+  
+  <div class="search-overlay__content page-width">
+    <div class="search-overlay__header">
+      <form action="{{ routes.search_url }}" method="get" class="search-form">
+        <input type="hidden" name="type" value="product">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input 
+            type="search" 
+            name="q" 
+            class="search-input font-heading" 
+            placeholder="What are you looking for?" 
+            autocomplete="off"
+            autofocus
+          >
+        </div>
+      </form>
+      <button class="search-close" onclick="closeSearch()" aria-label="Close search">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <!-- Suggested Content (Before typing) -->
+    <div class="search-suggestions">
+      <div class="search-section">
+        <p class="search-label">Trending Now</p>
+        <ul class="list-unstyled search-links">
+          <li><a href="/collections/new" class="magnetic-hover">New Arrivals</a></li>
+          <li><a href="/collections/bestsellers" class="magnetic-hover">Bestsellers</a></li>
+          <li><a href="/collections/accessories" class="magnetic-hover">Accessories</a></li>
+        </ul>
+      </div>
+      <div class="search-section">
+        <p class="search-label">Curated Collection</p>
+        <div class="search-featured-image media-container media-container--landscape media-hover">
+          <img src="{{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' | replace: '<svg', '<svg style="width:100%;height:100%;"' }}">
+        </div>
+      </div>
+    </div>
+    
+    <!-- Results Container (Populated via JS) -->
+    <div class="search-results hidden"></div>
+  </div>
+</div>
+
+<style>
+  .search-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+    z-index: 10000; pointer-events: none;
+  }
+  .search-overlay[aria-hidden="false"] { pointer-events: auto; }
+
+  .search-overlay__backdrop {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--bg-primary); opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-fluid);
+  }
+  .search-overlay[aria-hidden="false"] .search-overlay__backdrop { opacity: 0.98; }
+
+  .search-overlay__content {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column;
+    padding-top: var(--space-xl);
+    opacity: 0; transform: translateY(-20px);
+    transition: opacity var(--duration-slow), transform var(--duration-slow) var(--ease-fluid);
+  }
+  .search-overlay[aria-hidden="false"] .search-overlay__content {
+    opacity: 1; transform: translateY(0);
+  }
+
+  .search-overlay__header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 2px solid var(--text-primary);
+    padding-bottom: var(--space-sm);
+    margin-bottom: var(--space-xl);
+  }
+
+  .search-form { flex-grow: 1; margin-right: var(--space-lg); }
+  .search-input-wrap { display: flex; align-items: center; gap: var(--space-md); }
+  .search-input {
+    width: 100%; background: transparent; border: none; outline: none;
+    font-size: var(--font-size-xxl); color: var(--text-primary);
+    text-transform: uppercase;
+  }
+  .search-input::placeholder { color: var(--border); }
+  
+  .search-close { background: none; border: none; cursor: pointer; color: var(--text-primary); transition: transform 0.3s; }
+  .search-close:hover { transform: rotate(90deg); }
+
+  .search-suggestions {
+    display: grid; grid-template-columns: 1fr; gap: var(--space-xl);
+  }
+  @media (min-width: 768px) {
+    .search-suggestions { grid-template-columns: 1fr 2fr; }
+  }
+
+  .search-label { font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); margin-bottom: var(--space-md); border-bottom: 1px solid var(--border); padding-bottom: var(--space-xs); }
+  .search-links li { margin-bottom: var(--space-sm); }
+  .search-links a { font-size: var(--font-size-lg); font-family: var(--font-heading); }
+  .search-links a:hover { color: var(--accent); padding-left: 10px; } /* Simple hover effect */
+</style>
+
+<script>
+  function openSearch() {
+    const overlay = document.getElementById('SearchOverlay');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { overlay.querySelector('input').focus(); }, 300);
+  }
+  function closeSearch() {
+    const overlay = document.getElementById('SearchOverlay');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+</script>

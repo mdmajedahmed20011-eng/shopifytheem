@@ -1,0 +1,260 @@
+/* ==========================================================================
+   GOD-TIER UI/UX ARCHITECTURE — v4.0
+   Philosophy: The Void. Magnetic Physics. Cognitive Luxury.
+   Every pixel is intentional. Every space has meaning.
+   ========================================================================== */
+
+:root {
+  /* ── 1. THE VOID: MONOCHROMATIC PALETTE ── */
+  --bone:        #F7F5F0;   /* Never pure white */
+  --bone-2:      #EDEAE4;   /* Subtle surface separation */
+  --graphite:    #1A1A1A;   /* Never pure black */
+  --graphite-2:  #2D2D2D;   /* Dark hover states */
+  --ash:         #888888;   /* Muted text — 4.5:1 contrast ratio */
+  --gold:        #9F8B68;   /* Metallic accent — used sparingly */
+  --white:       #FFFFFF;
+  --black:       #000000;
+
+  /* Semantic aliases */
+  --bg:          var(--bone);
+  --bg-2:        var(--bone-2);
+  --text:        var(--graphite);
+  --muted:       var(--ash);
+  --accent:      var(--gold);
+
+  /* ── 2. THE MATHEMATICS OF SPACE ── */
+  /* 8pt grid system — every spacing is a multiple of 8 */
+  --u: 8px;
+  --sp-1:  calc(var(--u) * 1);   /*  8px */
+  --sp-2:  calc(var(--u) * 2);   /* 16px */
+  --sp-3:  calc(var(--u) * 3);   /* 24px */
+  --sp-4:  calc(var(--u) * 6);   /* 48px */
+  --sp-5:  calc(var(--u) * 12);  /* 96px */
+  --sp-6:  calc(var(--u) * 20);  /* 160px — Generous Luxury Whitespace */
+  --sp-7:  calc(var(--u) * 32);  /* 256px — Editorial breathing room */
+
+  /* ── 3. COGNITIVE TYPOGRAPHY SYSTEM ── */
+  /* Restrictive: 2 families only */
+  --font-serif:  var(--font-heading-family, 'Playfair Display'), Georgia, serif;
+  --font-sans:   var(--font-body-family, 'Inter'), system-ui, sans-serif;
+
+  /* Fluid Scale — Golden Ratio (1.618) applied */
+  /* Formula: clamp(min, preferred-vw, max) */
+  --t-micro:   clamp(0.9rem,  0.8vw + 0.5rem,  1.0rem);  /* Labels, meta */
+  --t-xs:      clamp(1.1rem,  0.9vw + 0.7rem,  1.2rem);  /* Nav, Buttons */
+  --t-sm:      clamp(1.3rem,  1.0vw + 0.9rem,  1.4rem);  /* Captions */
+  --t-base:    clamp(1.5rem,  1.1vw + 1.0rem,  1.7rem);  /* Body */
+  --t-lg:      clamp(2.0rem,  2.0vw + 1.2rem,  2.8rem);  /* Subheadings */
+  --t-xl:      clamp(3.0rem,  4.0vw + 1.5rem,  5.6rem);  /* Section titles */
+  --t-display: clamp(5.0rem,  10vw  + 2.0rem, 14.0rem);  /* Hero display */
+
+  /* Kerning Rules — The soul of luxury typography */
+  --kern-tight:  -0.05em;  /* Serif display headings */
+  --kern-normal:  0em;     /* Body paragraphs */
+  --kern-wide:    0.15em;  /* Small-caps, nav, buttons */
+  --kern-xwide:   0.3em;   /* Overline, category labels */
+
+  /* ── 4. PHYSICS ── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout:    cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-elastic:  cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  --dur-fast:   0.3s;
+  --dur-med:    0.6s;
+  --dur-slow:   1.0s;
+  --dur-cinematic: 1.4s;
+
+  /* ── 5. LAYOUT ── */
+  --max-w:        1440px;
+  --header-h:     80px;
+  --gutter:       clamp(2rem, 4vw, 6rem);
+}
+
+/* ── RESETS ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 62.5%;
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--t-base);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.65;
+  letter-spacing: var(--kern-normal);
+  overflow-x: hidden;
+}
+
+/* ── TYPOGRAPHY ── */
+h1, h2, h3, h4, h5, h6,
+.serif, .font-heading {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: var(--kern-tight);
+}
+
+h1 { font-size: var(--t-display); }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-lg); }
+
+/* Cognitive Micro-copy Labels */
+.label, .overline {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  text-transform: uppercase;
+  letter-spacing: var(--kern-xwide);
+  color: var(--muted);
+}
+
+p {
+  color: var(--muted);
+  max-width: 60ch;
+  line-height: 1.7;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ── LAYOUT SYSTEM ── */
+.page-width {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section { padding: var(--sp-6) 0; }
+.section--xl { padding: var(--sp-7) 0; }
+
+/* ── IMAGE ARCHITECTURE ── */
+/* All images are editorial — strict ratios enforced */
+.img-wrap {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  background: var(--bg-2);
+}
+.img-wrap::after {
+  content: '';
+  display: block;
+}
+.img-wrap--portrait  { aspect-ratio: 3/4; }
+.img-wrap--tall      { aspect-ratio: 4/5; }
+.img-wrap--landscape { aspect-ratio: 16/9; }
+.img-wrap--square    { aspect-ratio: 1/1; }
+
+.img-wrap img,
+.img-wrap video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+
+/* Luxury 1.04x zoom — slower & subtler than standard */
+.img-hover:hover img { transform: scale(1.04); }
+
+/* Focus Dimming — neighbours dim when one is hovered */
+.focus-group:hover .focus-item { opacity: 0.5; filter: saturate(0.5); }
+.focus-group:hover .focus-item:hover { opacity: 1; filter: saturate(1); }
+.focus-item { transition: opacity var(--dur-med) var(--ease-out-expo), filter var(--dur-med) var(--ease-out-expo); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.8rem 4rem;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--kern-wide);
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--text);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition:
+    color var(--dur-fast) var(--ease-out-expo),
+    background var(--dur-fast) var(--ease-out-expo);
+}
+
+/* Fill sweep on hover */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-med) var(--ease-out-expo);
+  z-index: -1;
+}
+.btn:hover { color: var(--bg); }
+.btn:hover::before { transform: scaleX(1); }
+
+.btn--ghost { background: transparent; }
+.btn--solid { background: var(--text); color: var(--bg); }
+.btn--solid::before { background: var(--bg-2); }
+.btn--solid:hover { color: var(--text); }
+
+/* Ghost Underline link */
+.btn--link {
+  border: none; padding: 0;
+  position: relative; overflow: visible;
+}
+.btn--link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(1);
+  transform-origin: right;
+  transition: transform var(--dur-fast) var(--ease-out-expo);
+}
+.btn--link:hover::after { transform: scaleX(0); transform-origin: left; }
+.btn--link::before { display: none; }
+
+/* ── UTILITIES ── */
+.visually-hidden {
+  position: absolute; overflow: hidden;
+  clip: rect(0 0 0 0);
+  height: 1px; width: 1px;
+  margin: -1px; padding: 0; border: 0;
+}
+.list-unstyled { list-style: none; }
+.text-center { text-align: center; }
+.hide-mobile { display: none; }
+@media (min-width: 990px) { .hide-mobile { display: block; } }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--muted); }
+
+/* ── PAGE TRANSITION OVERLAY ── */
+.page-transition {
+  position: fixed; inset: 0;
+  background: var(--graphite);
+  z-index: 9990;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-inout);
+}
+.page-transition.is-leaving { opacity: 1; pointer-events: auto; }

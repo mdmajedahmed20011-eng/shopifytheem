@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product-god-mode",
+      "settings": {}
+    },
+    "related_products": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Complete The Look",
+        "products_to_show": 4
+      }
+    }
+  },
+  "order": [
+    "main",
+    "related_products"
+  ]
+}

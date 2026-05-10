@@ -1,0 +1,140 @@
+<header class="header header--{{ section.settings.logo_position }} page-width{% if section.settings.enable_sticky_header %} header--sticky{% endif %}">
+  
+  {%- if section.settings.logo_position == 'top-center' or section.settings.logo_position == 'top-left' -%}
+    <div class="header__icons">
+      <button class="header__icon header__icon--search" aria-label="{{ 'general.search.search' | t }}">
+        {% render 'icon-search' %}
+      </button>
+    </div>
+  {%- endif -%}
+
+  <div class="header__heading">
+    <a href="{{ routes.root_url }}" class="header__heading-link">
+      {%- if settings.logo != blank -%}
+        <img src="{{ settings.logo | image_url: width: 200 }}" alt="{{ shop.name }}" class="header__heading-logo" width="{{ section.settings.logo_width }}" height="auto" loading="eager">
+      {%- else -%}
+        <span class="h2">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+  </div>
+
+  <nav class="header__inline-menu">
+    <ul class="list-menu list-menu--inline" role="list">
+      {%- for link in section.settings.menu.links -%}
+        <li>
+          <a href="{{ link.url }}" class="header__menu-item list-menu__item link link--text focus-inset"{% if link.current %} aria-current="page"{% endif %}>
+            <span {%- if link.current %} class="header__active-menu-item"{% endif %}>{{ link.title | escape }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </nav>
+
+  <div class="header__icons">
+    <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
+      {% render 'icon-cart' %}
+      <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
+      {%- if cart != empty -%}
+        <div class="cart-count-bubble">
+          <span aria-hidden="true">{{ cart.item_count }}</span>
+          <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+        </div>
+      {%- endif -%}
+    </a>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "Menu"
+    },
+    {
+      "type": "select",
+      "id": "logo_position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle center"
+        }
+      ],
+      "default": "middle-center",
+      "label": "Logo position"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 250,
+      "step": 10,
+      "default": 100,
+      "unit": "px",
+      "label": "Custom logo width"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_header",
+      "default": true,
+      "label": "Enable sticky header"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 2rem 0;
+  }
+  .header--middle-center .header__heading {
+    justify-self: center;
+    grid-column: 2;
+  }
+  .header--middle-center .header__inline-menu {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .header--middle-center .header__icons {
+    grid-column: 3;
+    justify-self: end;
+  }
+  .header__menu-item {
+    font-family: var(--font-body);
+    font-size: 1.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 1rem;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    transition: color 0.3s ease;
+  }
+  .header__menu-item:hover {
+    color: var(--color-accent);
+  }
+  .list-menu--inline {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+</style>

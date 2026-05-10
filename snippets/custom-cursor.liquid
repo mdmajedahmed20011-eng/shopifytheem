@@ -1,0 +1,49 @@
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="page-transition" aria-hidden="true"></div>
+
+<style>
+  /* Only show custom cursor on devices with a precise pointer (desktop) */
+  @media (pointer: fine) {
+    *, *::before, *::after { cursor: none !important; }
+
+    .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 6px; height: 6px;
+      background: var(--graphite);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid var(--graphite);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+      backdrop-filter: blur(0px);
+      transition: backdrop-filter 0.3s ease;
+    }
+
+    /* When hovering interactable elements — ring becomes a lens */
+    body.cursor-hover .cursor-dot {
+      transform: translate(-50%, -50%) scale(0);
+    }
+    body.cursor-hover .cursor-ring {
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  /* Hide cursors on touch devices */
+  @media (pointer: coarse) {
+    .cursor-dot, .cursor-ring { display: none; }
+  }
+</style>

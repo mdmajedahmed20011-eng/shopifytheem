@@ -1,0 +1,186 @@
+<div class="luxury-collection page-width section-padding" data-section-id="{{ section.id }}">
+  
+  <div class="luxury-collection__header">
+    <h1 class="font-heading">{{ collection.title }}</h1>
+    {%- if collection.description != blank -%}
+      <div class="luxury-collection__desc text-meta">{{ collection.description }}</div>
+    {%- endif -%}
+    
+    <div class="luxury-collection__toolbar">
+      <button class="btn btn--link text-meta filter-toggle" aria-controls="FacetFilters" aria-expanded="false">
+        Filter & Sort +
+      </button>
+      
+      <div class="layout-switcher hide-mobile">
+        <button class="switcher-btn text-meta" data-layout="2" aria-label="View 2 columns">Col 2</button>
+        <span class="text-meta" style="color: var(--border);">/</span>
+        <button class="switcher-btn is-active text-meta" data-layout="4" aria-label="View 4 columns">Col 4</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="luxury-collection__layout">
+    {% render 'facets', results: collection %}
+
+    <div class="luxury-collection__grid-wrap" id="ProductGridContainer">
+      {%- paginate collection.products by section.settings.products_per_page -%}
+        <div class="luxury-product-grid grid-layout-4" id="product-grid">
+          {%- for product in collection.products -%}
+            <div class="luxury-product-grid__item gsap-reveal-up">
+              
+              <a href="{{ product.url }}" class="product-card">
+                <div class="media-container media-ratio--3-4 media-hover">
+                  {%- if product.featured_image != blank -%}
+                    <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' | replace: '<svg', '<svg style="width:100%;height:100%;"' }}
+                  {%- endif -%}
+                </div>
+                
+                <div class="product-card__info">
+                  <p class="product-card__title">{{ product.title }}</p>
+                  <p class="product-card__price text-meta">{{ product.price | default: 19900 | money }}</p>
+                </div>
+              </a>
+
+            </div>
+          {%- else -%}
+            <div class="center" style="grid-column: 1 / -1; padding: var(--space-xl) 0;">
+              <p class="text-meta">No products match your current filters.</p>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if paginate.pages > 1 -%}
+          <div class="luxury-pagination center">
+            <button class="btn">Load More</button>
+          </div>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Luxury Collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 12,
+      "max": 48,
+      "step": 4,
+      "default": 24,
+      "label": "Products per page"
+    }
+  ],
+  "presets": [{ "name": "Luxury Collection" }]
+}
+{% endschema %}
+
+<style>
+  .luxury-collection__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--text-primary);
+    padding-bottom: var(--space-sm);
+  }
+
+  .luxury-collection__header h1 {
+    font-size: var(--text-display);
+    margin: 0;
+    text-transform: uppercase;
+    line-height: 0.9;
+  }
+
+  .luxury-collection__desc {
+    max-width: 600px;
+    margin-bottom: var(--space-md);
+  }
+
+  .luxury-collection__toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--space-lg);
+  }
+
+  .layout-switcher {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .switcher-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); transition: color var(--transition-fast);
+  }
+  .switcher-btn.is-active, .switcher-btn:hover {
+    color: var(--text-primary);
+  }
+  .hide-mobile { display: none; }
+  @media (min-width: 768px) { .hide-mobile { display: flex; } }
+
+  .luxury-collection__layout {
+    display: flex;
+    gap: var(--space-xl);
+  }
+
+  .luxury-collection__grid-wrap {
+    flex-grow: 1;
+    width: 100%;
+  }
+
+  /* Fluid Grid */
+  .luxury-product-grid {
+    display: grid;
+    gap: var(--space-lg) var(--space-md);
+    transition: grid-template-columns var(--transition-slow);
+  }
+  
+  .grid-layout-2 { grid-template-columns: repeat(1, 1fr); }
+  .grid-layout-4 { grid-template-columns: repeat(2, 1fr); }
+  
+  @media (min-width: 768px) {
+    .grid-layout-2 { grid-template-columns: repeat(2, 1fr); gap: var(--space-xl); }
+    .grid-layout-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* Product Card UI */
+  .product-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+  .product-card__info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: var(--space-sm);
+  }
+  .product-card__title {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+  }
+
+  .luxury-pagination { margin-top: var(--space-xl); border-top: 1px solid var(--border); padding-top: var(--space-md); }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const switchers = document.querySelectorAll('.switcher-btn');
+    const grid = document.getElementById('product-grid');
+    
+    switchers.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const layout = btn.getAttribute('data-layout');
+        switchers.forEach(s => s.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        grid.className = `luxury-product-grid grid-layout-${layout}`;
+      });
+    });
+  });
+</script>

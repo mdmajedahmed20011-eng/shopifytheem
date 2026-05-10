@@ -1,0 +1,73 @@
+<div class="shoppable-lookbook page-width">
+  <div class="lookbook-wrapper">
+    {%- if section.settings.image != blank -%}
+      <img src="{{ section.settings.image | image_url: width: 1500 }}" alt="Lookbook" class="lookbook-image">
+    {%- else -%}
+      {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg lookbook-image' }}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      <div class="hotspot" style="top: {{ block.settings.pos_y }}%; left: {{ block.settings.pos_x }}%;" {{ block.shopify_attributes }}>
+        <button class="hotspot__btn" aria-label="View product">+</button>
+        <div class="hotspot__product-card">
+          {%- assign product = block.settings.product -%}
+          {%- if product != blank -%}
+            <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title }}">
+            <h4>{{ product.title }}</h4>
+            <p>{{ product.price | money }}</p>
+            <a href="{{ product.url }}" class="button button--small button--primary">Shop Now</a>
+          {%- else -%}
+            <p>Select a product</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shoppable Lookbook",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Lookbook Image" }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Product Hotspot",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "range", "id": "pos_x", "min": 0, "max": 100, "unit": "%", "label": "Horizontal Position", "default": 50 },
+        { "type": "range", "id": "pos_y", "min": 0, "max": 100, "unit": "%", "label": "Vertical Position", "default": 50 }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Shoppable Lookbook" }]
+}
+{% endschema %}
+
+<style>
+  .shoppable-lookbook { padding: 8rem 2rem; }
+  .lookbook-wrapper { position: relative; max-width: 1200px; margin: 0 auto; display: block; }
+  .lookbook-image { width: 100%; display: block; border-radius: 8px; }
+  .hotspot { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
+  .hotspot__btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #fff; color: #000; border: none;
+    font-size: 20px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+  }
+  .hotspot__btn:hover { transform: scale(1.1); }
+  
+  .hotspot__product-card {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: #fff; padding: 1.5rem; width: 200px; border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    opacity: 0; visibility: hidden; transition: all 0.3s ease;
+    text-align: center;
+  }
+  .hotspot:hover .hotspot__product-card { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(20px); }
+  .hotspot__product-card img { width: 100%; border-radius: 4px; margin-bottom: 1rem; }
+  .hotspot__product-card h4 { font-size: 1.4rem; margin: 0 0 0.5rem; }
+</style>

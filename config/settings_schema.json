@@ -1,0 +1,72 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Awwwards 0.1% UI Edition",
+    "theme_author": "Elite UI Architect",
+    "theme_version": "3.0.0",
+    "theme_documentation_url": "https:\/\/example.com",
+    "theme_support_url": "https:\/\/example.com"
+  },
+  {
+    "name": "UI Philosophy: Colors",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Monochromatic Luxury"
+      },
+      {
+        "type": "color",
+        "id": "color_bg",
+        "label": "Background (Bone / Off-white)",
+        "info": "Never use pure white. E.g., #F7F5F0",
+        "default": "#F7F5F0"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_secondary",
+        "label": "Secondary Background",
+        "default": "#EBE9E4"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Text (Deep Charcoal)",
+        "info": "Never use pure black. E.g., #1A1A1A",
+        "default": "#1A1A1A"
+      },
+      {
+        "type": "color",
+        "id": "color_text_muted",
+        "label": "Muted Text",
+        "default": "#666666"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Metallic Accent",
+        "default": "#9F8B68"
+      }
+    ]
+  },
+  {
+    "name": "UI Philosophy: Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Restrictive Pairing"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Display Serif (Elegance)",
+        "default": "playfair_display_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Geometric Sans (Modernity)",
+        "default": "inter_n3"
+      }
+    ]
+  }
+]

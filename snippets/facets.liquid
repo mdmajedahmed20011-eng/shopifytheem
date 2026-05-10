@@ -1,0 +1,300 @@
+<div id="FacetsPanel" class="facets-panel" aria-hidden="true" role="dialog" aria-label="Refine products">
+  <div class="facets-panel__overlay" id="CloseFacets"></div>
+
+  <div class="facets-panel__inner">
+    <div class="facets-panel__header">
+      <h2 class="font-heading facets-panel__title">Refine</h2>
+      <button class="facets-panel__close label" id="CloseFacetsBtn" aria-label="Close filters">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        Close
+      </button>
+    </div>
+
+    <form id="FacetsForm" class="facets-panel__form">
+      {%- if results.terms -%}
+        <input type="hidden" name="q" value="{{ results.terms | escape }}">
+      {%- endif -%}
+
+      <div class="facets-panel__groups">
+        {%- for filter in results.filters -%}
+          <details class="facet-group" open>
+            <summary class="facet-group__header">
+              <span class="label" style="color: var(--text);">{{ filter.label | escape }}</span>
+              <svg class="facet-group__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2 4l4 4 4-4"/>
+              </svg>
+            </summary>
+
+            <div class="facet-group__body">
+              {%- case filter.type -%}
+
+                {%- when 'boolean', 'list' -%}
+                  <ul class="facet-values list-unstyled">
+                    {%- for value in filter.values -%}
+                      <li class="facet-value {% if value.count == 0 and value.active == false %}facet-value--disabled{% endif %}">
+                        <label class="facet-value__label">
+                          <input class="visually-hidden facet-checkbox"
+                                 type="checkbox"
+                                 name="{{ value.param_name }}"
+                                 value="{{ value.value }}"
+                                 {% if value.active %}checked{% endif %}
+                                 {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                          <span class="facet-value__indicator" aria-hidden="true"></span>
+                          <span class="facet-value__text label">{{ value.label | escape }}</span>
+                          <span class="facet-value__count label">({{ value.count }})</span>
+                        </label>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+
+                {%- when 'price_range' -%}
+                  <div class="facet-price-range">
+                    <div class="facet-price-inputs">
+                      <div class="facet-price-input-wrap">
+                        <span class="label">{{ cart.currency.symbol }}</span>
+                        <input class="facet-price-input label"
+                               type="number"
+                               name="{{ filter.min_value.param_name }}"
+                               id="Filter-Price-GTE"
+                               value="{{ filter.min_value.value | divided_by: 100 }}"
+                               min="0"
+                               placeholder="0"
+                               aria-label="Minimum price">
+                      </div>
+                      <span class="label facet-price-sep">—</span>
+                      <div class="facet-price-input-wrap">
+                        <span class="label">{{ cart.currency.symbol }}</span>
+                        <input class="facet-price-input label"
+                               type="number"
+                               name="{{ filter.max_value.param_name }}"
+                               id="Filter-Price-LTE"
+                               value="{{ filter.max_value.value | divided_by: 100 }}"
+                               min="0"
+                               placeholder="{{ filter.range_max | divided_by: 100 }}"
+                               aria-label="Maximum price">
+                      </div>
+                    </div>
+                  </div>
+
+              {%- endcase -%}
+            </div>
+          </details>
+        {%- else -%}
+          <p class="label" style="padding: var(--sp-4) 0; color: var(--muted);">No filters available.</p>
+        {%- endfor -%}
+      </div>
+
+      <div class="facets-panel__footer">
+        <a href="{{ results.url }}" class="btn btn--link label facets-panel__clear">Clear All</a>
+        <button type="submit" class="btn btn--solid facets-panel__apply">
+          Apply
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  /* ── Panel Shell ── */
+  .facets-panel {
+    position: fixed; inset: 0;
+    z-index: 500;
+    pointer-events: none;
+  }
+  .facets-panel[aria-hidden="false"] {
+    pointer-events: auto;
+  }
+
+  /* Backdrop blur */
+  .facets-panel__overlay {
+    position: absolute; inset: 0;
+    background: rgba(26,26,26,0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease-out-expo);
+    cursor: pointer;
+  }
+  .facets-panel[aria-hidden="false"] .facets-panel__overlay {
+    opacity: 1;
+  }
+
+  /* Slide-in drawer */
+  .facets-panel__inner {
+    position: absolute;
+    top: 0; right: 0;
+    width: min(420px, 90vw);
+    height: 100%;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform var(--dur-slow) var(--ease-out-expo);
+    overflow: hidden;
+  }
+  .facets-panel[aria-hidden="false"] .facets-panel__inner {
+    transform: translateX(0);
+  }
+
+  /* Header */
+  .facets-panel__header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: var(--sp-4) var(--sp-4) var(--sp-3);
+    border-bottom: 1px solid var(--bg-2);
+    flex-shrink: 0;
+  }
+  .facets-panel__title {
+    font-size: var(--t-xl);
+    text-transform: uppercase;
+    margin: 0; line-height: 1;
+  }
+  .facets-panel__close {
+    display: flex; align-items: center; gap: var(--sp-1);
+    background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    transition: color var(--dur-fast);
+  }
+  .facets-panel__close:hover { color: var(--text); }
+
+  /* Form & scroll */
+  .facets-panel__form {
+    flex: 1; display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .facets-panel__groups {
+    flex: 1; overflow-y: auto; padding: 0 var(--sp-4);
+    scrollbar-width: thin;
+    scrollbar-color: var(--bg-2) transparent;
+  }
+
+  /* Facet Group */
+  .facet-group {
+    border-bottom: 1px solid var(--bg-2);
+    padding: var(--sp-3) 0;
+  }
+  .facet-group__header {
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; list-style: none;
+    user-select: none;
+    margin-bottom: 0;
+    transition: margin-bottom var(--dur-fast);
+  }
+  .facet-group__header::-webkit-details-marker { display: none; }
+  .facet-group[open] .facet-group__header { margin-bottom: var(--sp-3); }
+
+  .facet-group__chevron {
+    transition: transform var(--dur-fast) var(--ease-out-expo);
+    flex-shrink: 0;
+  }
+  .facet-group[open] .facet-group__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Values list */
+  .facet-values { display: flex; flex-direction: column; gap: var(--sp-1); }
+  .facet-value--disabled { opacity: 0.3; pointer-events: none; }
+
+  .facet-value__label {
+    display: flex; align-items: center; gap: var(--sp-2);
+    cursor: pointer;
+  }
+
+  /* Custom checkbox */
+  .facet-value__indicator {
+    width: 16px; height: 16px; flex-shrink: 0;
+    border: 1px solid var(--bg-2);
+    display: grid; place-items: center;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .facet-checkbox:checked ~ .facet-value__indicator {
+    border-color: var(--text);
+    background: var(--text);
+  }
+  .facet-checkbox:checked ~ .facet-value__indicator::after {
+    content: '';
+    width: 8px; height: 5px;
+    border-left: 1.5px solid var(--bg);
+    border-bottom: 1.5px solid var(--bg);
+    transform: rotate(-45deg) translateY(-1px);
+    display: block;
+  }
+
+  .facet-value__text {
+    flex: 1;
+    color: var(--muted);
+    transition: color var(--dur-fast);
+  }
+  .facet-value__label:hover .facet-value__text,
+  .facet-checkbox:checked ~ .facet-value__text { color: var(--text); }
+  .facet-value__count { color: var(--muted); flex-shrink: 0; }
+
+  /* Price range */
+  .facet-price-inputs {
+    display: flex; align-items: center; gap: var(--sp-2);
+  }
+  .facet-price-input-wrap {
+    display: flex; align-items: baseline; gap: 0.4rem;
+    border-bottom: 1px solid var(--text);
+    padding-bottom: 0.4rem;
+    flex: 1;
+  }
+  .facet-price-input {
+    background: none; border: none; outline: none; width: 100%;
+    font-family: var(--font-sans); font-size: var(--t-micro);
+    text-transform: uppercase; letter-spacing: var(--kern-xwide);
+    color: var(--text);
+    -moz-appearance: textfield;
+  }
+  .facet-price-input::-webkit-outer-spin-button,
+  .facet-price-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .facet-price-sep { padding: 0 var(--sp-1); }
+
+  /* Footer */
+  .facets-panel__footer {
+    display: flex; gap: var(--sp-3); align-items: center;
+    padding: var(--sp-3) var(--sp-4) var(--sp-5);
+    border-top: 1px solid var(--bg-2);
+    flex-shrink: 0;
+  }
+  .facets-panel__apply { flex: 1; height: 52px; }
+</style>
+
+<script>
+  (function() {
+    const panel    = document.getElementById('FacetsPanel');
+    const closeBtn = document.getElementById('CloseFacetsBtn');
+    const overlay  = document.getElementById('CloseFacets');
+    const openBtn  = document.getElementById('OpenFacets');
+
+    function closePanel() {
+      panel.setAttribute('aria-hidden', 'true');
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+    function openPanel() {
+      panel.setAttribute('aria-hidden', 'false');
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', closePanel);
+    if (overlay)  overlay.addEventListener('click', closePanel);
+    if (openBtn)  openBtn.addEventListener('click', openPanel);
+
+    // Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && panel?.getAttribute('aria-hidden') === 'false') {
+        closePanel();
+      }
+    });
+
+    // Auto-submit on checkbox change (live filtering)
+    const form = document.getElementById('FacetsForm');
+    if (form) {
+      form.querySelectorAll('.facet-checkbox').forEach(cb => {
+        cb.addEventListener('change', () => form.submit());
+      });
+    }
+  })();
+</script>

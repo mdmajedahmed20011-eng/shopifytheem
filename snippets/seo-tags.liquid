@@ -1,0 +1,18 @@
+{%- if template.name == 'index' -%}
+  <title>{{ shop.name }} | {{ shop.description }}</title>
+{%- elsif template.name == 'product' -%}
+  <title>{{ product.title }} - {{ shop.name }}</title>
+{%- else -%}
+  <title>{{ page_title }} - {{ shop.name }}</title>
+{%- endif -%}
+
+{%- if page_description -%}
+  <meta name="description" content="{{ page_description | escape }}">
+{%- endif -%}
+
+{%- if request.page_type == 'product' -%}
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="{{ product.title | strip_html | escape }}">
+  <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html | escape }}">
+  <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
+{%- endif -%}
